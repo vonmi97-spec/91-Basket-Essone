@@ -1,6 +1,14 @@
 "use strict";
 /* ================= Nouveautés : pop-up après une mise à jour ================= */
 const CHANGELOG = [
+  {v: "6.0", d: "17 décembre 2026", items: [
+    "👥 Page équipe : classement, % de montée/descente, style de jeu et tout le calendrier de la saison (à venir + résultats)",
+    "📅 Bouton « Agenda » sur chaque match à venir et 📤 « Partager » (WhatsApp, SMS…)",
+    "📱 Widget d'écran d'accueil : prochain match et dernier résultat de tes équipes favorites, mis à jour tout seul",
+    "🗺️ Matchs → Carte : tous les gymnases du week-end sur une carte",
+    "🏀 Autres départements : choisis n'importe quel comité dans ⚙️ Réglages (Essonne par défaut)",
+    "🔠 Le texte suit la taille de police du téléphone ; meilleure lecture avec TalkBack",
+    "🤖 Compatible Android 16 (retour prédictif, affichage bord à bord) et prête pour le Play Store"]},
   {v: "5.0", d: "25 novembre 2026", items: [
     "✨ Refonte complète : nouveau design, cartes de match plus lisibles, gros scores",
     "🧭 Nouvelle navigation en bas : Accueil, Matchs, Compétitions, Favoris, Plus",
@@ -57,6 +65,7 @@ function checkNews(){
 function findMatch(id){
   let m = S.matches.find(x => x.id === id) || (S.results||[]).find(x => x.id === id);
   if (!m) for (const r of Object.values(S.ranks)){ m = (r.matches||[]).find(x => x.id === id); if (m) break; }
+  if (!m && S.season) m = S.season.find(x => x.id === id);
   return m;
 }
 function renderGyms(list){

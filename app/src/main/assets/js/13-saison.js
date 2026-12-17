@@ -36,6 +36,7 @@ function loadSeason(force){
       S.season = out.map(normalize).filter(m => m.date && m.date >= SEASON_START);
       S.seasonErr = null;
       try{ localStorage.setItem("snap_season", JSON.stringify({t: Date.now(), ms: S.season})); }catch(e){}
+      try{ updateWidget(); }catch(e){}
     }catch(e){
       S.season = []; S.seasonErr = e.status === 403 ? "base FFBB inaccessible (HTTP 403)" : (e.message || String(e));
     }

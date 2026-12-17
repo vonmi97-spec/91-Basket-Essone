@@ -173,3 +173,32 @@ table.rk th{background:var(--card2);font-size:11.5px}
   .chips{padding-top:6px}.chip{padding:5px 11px}
   main{max-width:900px;margin:0 auto}
 }
+
+/* ===== v6 : page équipe, actions, carte, choix du comité ===== */
+.actrow{display:flex;gap:8px}
+.actrow .btn{flex:1}
+.tpage .thead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.tpage .thead .logo{width:52px;height:52px;flex:none}
+.tpage .thead h2{margin:0 0 2px;font-size:1.15em}
+.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.tstats div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.tstats b{display:block;font-size:1.25em;color:var(--txt)}
+.tstats b small{font-size:.6em}
+.tstats span{font-size:.72em;color:var(--mute)}
+.tprob{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:.9em}
+.tprob b{color:var(--orange)}
+.tprob small{flex-basis:100%;color:var(--mute);font-size:.78em}
+.tph{font-size:.95em;margin:16px 0 6px;color:var(--txt2)}
+.mapwrap #gymmap{height:calc(100vh - 290px);min-height:300px;border-radius:16px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+@media (orientation:landscape) and (max-height:520px){.mapwrap #gymmap{height:calc(100vh - 120px);min-height:220px}}
+.gympin{background:var(--orange);color:#fff;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.leaflet-popup-content .pmatch{padding:5px 0;border-top:1px solid rgba(0,0,0,.08);font-size:12px;cursor:pointer}
+.leaflet-popup-content .pmatch:first-of-type{margin-top:6px}
+.mapfallback{display:flex;flex-direction:column;gap:8px;text-align:center;padding:28px 16px;background:var(--card);border:1px dashed var(--line);border-radius:16px;color:var(--txt2)}
+.mapfallback b{font-size:1.05em;color:var(--txt)}
+.comcur{padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-bottom:6px}
+.comres{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.comres .chip{text-align:left}
+details.adv{margin:8px 0}
+details.adv summary{color:var(--mute);font-size:.88em;padding:4px 0}
+.match:focus-visible,.btn:focus-visible,.bnav button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}

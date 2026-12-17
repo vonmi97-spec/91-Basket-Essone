@@ -102,10 +102,12 @@ function showTeamStyle(name, ctxS, clubId){
   }
   const st = teamStyle(name, r, ctx, clubId);
   const f = v => (Math.round(v * 10) / 10).toLocaleString("fr-FR");
-  if (!st){ openSheet(`<h2>${esc(name)}</h2><div class="empty">Pas encore de match joué : style de jeu indisponible.</div><button class="btn sec" onclick="closeSheet()">Fermer</button>`); return; }
   const kv = (k, v) => `<div class="kv"><span class="k">${k}</span><span>${v}</span></div>`;
   const catLbl = ctx ? `${esc(prettyCat({code: ctx.cat}))}${ctx.sexe === "F" ? " féminines" : ctx.sexe === "M" ? " masculins" : ""}` : "";
-  openSheet(`<h2>🧠 Style de jeu · ${esc(name)}${catLbl ? ` <span class="stat">(${catLbl})</span>` : ""}</h2>
+  const head = teamHead(name, ctx, clubId, tp, r, catLbl);
+  const tail = teamCalendar(name, ctx, clubId, r) + `<button class="btn sec" onclick="closeSheet()">Fermer</button></div>`;
+  if (!st){ openSheet(head + `<div class="empty">Pas encore de match joué : style de jeu indisponible.</div>` + tail); return; }
+  openSheet(head + `<h3 class="tph">🧠 Style de jeu</h3>
     <div class="stags">${st.tags.map(([i,t,d]) => `<div class="stag"><b>${i} ${esc(t)}</b><span>${esc(d)}</span></div>`).join("")}</div>
     ${kv("Bilan", `<b>${st.w} V – ${st.l} D</b> sur ${st.N} match${st.N>1?"s":""}`)}
     ${kv("Points marqués", `<b>${f(st.ppg)}</b> / match <span class="stat">(moyenne poule ${f(st.avg)})</span>`)}
@@ -117,8 +119,7 @@ function showTeamStyle(name, ctxS, clubId){
     ${st.big && st.big.pf > st.big.pa ? kv("Plus large victoire", `${st.big.pf}-${st.big.pa} contre ${esc(st.big.opp)}`) : ""}
     ${st.worst && st.worst.pf < st.worst.pa ? kv("Plus lourde défaite", `${st.worst.pf}-${st.worst.pa} contre ${esc(st.worst.opp)}`) : ""}
     ${kv("Forme", st.last.map(x => `<span class="form ${x.pf > x.pa ? "fw" : "fl"}" title="${esc(x.opp)} ${x.pf}-${x.pa}">${x.pf > x.pa ? "V" : "D"}</span>`).join(""))}
-    <p class="stat">${S.season && S.season.length ? "Calculé sur tous ses matchs depuis le 1er septembre 2026 (toutes phases)." : "⚠️ Matchs depuis septembre indisponibles (" + esc(S.seasonErr || "?") + ") : calcul sur les matchs récents seulement."} Déduit uniquement des scores (pas de statistiques détaillées en départemental).</p>
-    <button class="btn sec" onclick="closeSheet()">Fermer</button>`);
+    <p class="stat">${S.season && S.season.length ? "Calculé sur tous ses matchs depuis le 1er septembre 2026 (toutes phases)." : "⚠️ Matchs depuis septembre indisponibles (" + esc(S.seasonErr || "?") + ") : calcul sur les matchs récents seulement."} Déduit uniquement des scores (pas de statistiques détaillées en départemental).</p>` + tail);
 }
 
 /* ================= Vue d'ensemble des styles de jeu ================= */

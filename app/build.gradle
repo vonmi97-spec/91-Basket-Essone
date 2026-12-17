@@ -4,30 +4,43 @@ plugins {
 
 android {
     namespace 'fr.basket91.app'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "fr.basket91.app"
         minSdk 26
-        targetSdk 34
-        versionCode 41
-        versionName "5.0"
+        targetSdk 36
+        versionCode 42
+        versionName "6.0"
     }
 
+    // Clé de publication : protégée par un mot de passe stocké UNIQUEMENT dans les secrets GitHub
+    // (ANDROID_KEYSTORE_PASSWORD). Sans ce secret, la version est signée avec une clé de test.
+    // Clé Play Store : fournie par la CI depuis les secrets ANDROID_KEYSTORE_BASE64 + ANDROID_KEYSTORE_PASSWORD
+    // (jamais dans le dépôt). Sans ces secrets : clé « fixe » historique, pour que l'APK s'installe
+    // par-dessus les versions précédentes.
+    def ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    def ksFile = file('upload-basket91.jks')
+    def usePlayKey = ksPass && ksFile.exists()
     signingConfigs {
         fixe {
-            // Clé fixe : chaque nouvelle version s'installe par-dessus la précédente
             storeFile file('basket91.keystore')
             storePassword 'basket91pass'
             keyAlias 'basket91'
             keyPassword 'basket91pass'
+        }
+        publication {
+            storeFile ksFile
+            storePassword ksPass ?: ""
+            keyAlias 'basket91'
+            keyPassword ksPass ?: ""
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.fixe
+            signingConfig usePlayKey ? signingConfigs.publication : signingConfigs.fixe
         }
     }
 

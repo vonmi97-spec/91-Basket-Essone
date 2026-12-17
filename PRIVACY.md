@@ -14,10 +14,14 @@ Ces données restent sur l'appareil, ne sont pas sauvegardées dans le cloud (sa
 
 ## Services contactés
 - FFBB (`api.ffbb.app`, `meilisearch-prod.ffbb.app`) : matchs, résultats, classements, logos
+- Carte (uniquement si tu ouvres Matchs → Carte) : `unpkg.com` (bibliothèque Leaflet) et `basemaps.cartocdn.com` (fond de carte OpenStreetMap / CARTO). Ces serveurs voient l'adresse IP et la zone affichée.
 - Google Maps : uniquement en touchant « Itinéraire »
 - `competitions.ffbb.com` : uniquement en ouvrant un lien FFBB
 
 Ces services voient l'adresse IP du téléphone, comme pour tout site web. Aucune information sur l'utilisateur (favoris, réglages) ne leur est transmise.
+
+## Widget, agenda et partage
+Le widget d'écran d'accueil est calculé sur le téléphone à partir des équipes favorites. Le bouton « Agenda » ouvre l'application d'agenda avec le match pré-rempli (l'appli ne lit pas l'agenda, aucune autorisation demandée). « Partager » ouvre le menu de partage Android.
 
 ## Notifications
 Facultatives, soumises à autorisation. La vérification est faite sur le téléphone ; aucun serveur ne connaît les équipes suivies.

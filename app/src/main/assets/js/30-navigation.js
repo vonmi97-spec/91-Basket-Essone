@@ -3,7 +3,7 @@
 // Vues : home (accueil), matchs (liste / gymnases / clubs), comp (résultats / classements / probabilités / styles),
 // favs (favoris), more (plus). Chaque vue correspond à un « S.tab » interne utilisé par les écrans.
 const SUBS = {
-  matchs: [["list", "Liste"], ["gyms", "Gymnases"], ["clubs", "Clubs"]],
+  matchs: [["list", "Liste"], ["gyms", "Gymnases"], ["map", "Carte"], ["clubs", "Clubs"]],
   comp: [["res", "Résultats"], ["cls", "Classements"], ["up", "Probabilités"], ["sty", "Styles"]]
 };
 S.view = "home";
@@ -25,7 +25,9 @@ function go(view, sub, opts){
   S.homeAll = view !== "home";
   if (!opts.keepClub && view !== "matchs") S.club = null;
   // les résultats ont leurs propres catégories : on repart de « Toutes » en changeant de source
-  if ((prevTab === "res") !== (S.tab === "res")) S.cat = "ALL";
+  // et en passant de Compétitions à Matchs (une catégorie choisie là-bas peut ne pas exister ce week-end)
+  const isComp = t => ["res", "cls", "up", "sty"].includes(t);
+  if ((prevTab === "res") !== (S.tab === "res") || isComp(prevTab) !== isComp(S.tab)) S.cat = "ALL";
   if (["res", "cls", "up", "sty"].includes(S.tab) && !S.results) loadResults();
   document.body.dataset.view = view;
   document.querySelectorAll("#bnav [data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === view));
@@ -41,16 +43,16 @@ function renderSeg(){
   box.innerHTML = subs.map(([k, l]) => `<button class="${k === cur ? "on" : ""}" data-sub="${k}">${l}</button>`).join("");
 }
 function renderTitle(){
-  const T = {home: "Basket Essonne", matchs: "Matchs", comp: "Compétitions", favs: "Mes favoris", more: "Plus"};
+  const T = {home: "Basket " + REGION, matchs: "Matchs", comp: "Compétitions", favs: "Mes favoris", more: "Plus"};
   const now = new Date();
   const sub = {
     home: now.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}),
-    matchs: "Championnat départemental · Essonne",
+    matchs: "Championnat départemental · " + REGION,
     comp: "Résultats, classements et analyses",
     favs: "Tes équipes et leurs matchs",
     more: "Réglages et informations"
   };
-  $("vTitle").textContent = T[S.view] || "Basket Essonne";
+  $("vTitle").textContent = T[S.view] || "Basket " + REGION;
   $("vSub").textContent = sub[S.view] || "";
 }
 
@@ -75,7 +77,7 @@ function renderMore(){
       ${fs === null ? "" : `<div class="mpad"><div class="themes"><button class="chip ${fs?"on":""}" data-fs="1">⛶ Plein écran</button><button class="chip ${!fs?"on":""}" data-fs="0">Barres visibles</button></div></div>`}
     </div>
     <div class="mgroup">
-      ${moreRow("🌐", "Site FFBB de l'Essonne", "competitions.ffbb.com · comité 91", `data-url="${esc(FFBB_COMITE)}"`)}
+      ${moreRow("🌐", "Site FFBB · " + esc(REGION), "competitions.ffbb.com · comité " + esc(DEPT), `data-url="${esc(FFBB_COMITE)}"`)}
       ${moreRow("📝", "Nouveautés", "Version " + esc(appVersion()), 'data-news="all"')}
       ${moreRow("🔒", "Protection des données", "Aucun compte, aucune pub, aucun pistage", 'data-pv="more"')}
     </div>

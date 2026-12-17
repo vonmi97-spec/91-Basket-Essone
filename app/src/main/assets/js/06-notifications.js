@@ -6,6 +6,7 @@ function saveNotif(){ store.set("notif", S.notif); syncNotif(); }
 function syncNotif(){
   if (!hasNative()) return;
   try{ AndroidBridge.setNotifConfig(JSON.stringify({...S.notif, favs: S.favs, comite: store.get("comite", null)})); }catch(e){}
+  try{ updateWidget(); }catch(e){}
 }
 window.onNotifPerm = function(ok){
   S.notif.enabled = !!ok; S.notif.asked = true; saveNotif();

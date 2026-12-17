@@ -38,12 +38,17 @@ public class MainActivity extends Activity {
         NotifJob.schedule(getApplicationContext());
         webView = new WebView(this);
         setContentView(webView);
+        registerBack();
         webView.setOnApplyWindowInsetsListener((v, ins) -> { sendSafeInsets(ins); return v.onApplyWindowInsets(ins); });
         pleinEcran();
         applyMaxRefreshRate();
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
+        // taille du texte : suit le réglage « Taille de police » du téléphone (limitée pour garder la mise en page)
+        s.setTextZoom(Math.round(Math.max(0.85f, Math.min(1.4f, getResources().getConfiguration().fontScale)) * 100));
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setLoadsImagesAutomatically(true);
@@ -133,10 +138,18 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(color);
         getWindow().setNavigationBarColor(color);
         webView.setBackgroundColor(color);
-        android.view.View d = getWindow().getDecorView();
-        int f = d.getSystemUiVisibility();
-        int lightFlags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        d.setSystemUiVisibility(light ? (f | lightFlags) : (f & ~lightFlags));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                int ap = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(light ? ap : 0, ap);
+            }
+        } else {
+            android.view.View d = getWindow().getDecorView();
+            int f = d.getSystemUiVisibility();
+            int lightFlags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            d.setSystemUiVisibility(light ? (f | lightFlags) : (f & ~lightFlags));
+        }
     }
 
     @Override
@@ -146,11 +159,25 @@ public class MainActivity extends Activity {
         if (webView != null) webView.evaluateJavascript("window.onSystemTheme && window.onSystemTheme(" + systemDark() + ")", null);
     }
 
+    /** Retour : la page gère d'abord (fermer une fiche, revenir à l'accueil), sinon on quitte. */
+    private void handleBack() {
+        webView.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false", value -> {
+            if (!"true".equals(value)) finish();
+        });
+    }
+
+    private void registerBack() {
+        // Android 13+ (obligatoire avec le « retour prédictif » d'Android 16)
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
-        webView.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false", value -> {
-            if (!"true".equals(value)) MainActivity.super.onBackPressed();
-        });
+        handleBack();   // Android 12 et moins
     }
 
     @Override
@@ -239,6 +266,41 @@ public class MainActivity extends Activity {
             pool.submit(() -> { try { NotifJob.check(getApplicationContext()); } catch (Exception ignored) { } });
         }
 
+        /** Ouvre l'agenda du téléphone avec le match pré-rempli (aucune autorisation nécessaire). */
+        @JavascriptInterface
+        public void addToCalendar(String title, double beginMs, double endMs, String location, String desc) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_INSERT)
+                            .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, (long) beginMs)
+                            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, (long) endMs)
+                            .putExtra(android.provider.CalendarContract.Events.TITLE, title)
+                            .putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, location)
+                            .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, desc);
+                    startActivity(i);
+                } catch (Exception e) {
+                    webView.evaluateJavascript("window.toast && toast('Aucune application d\u2019agenda trouvée')", null);
+                }
+            });
+        }
+
+        /** Menu de partage Android (WhatsApp, SMS, Messenger…). */
+        @JavascriptInterface
+        public void share(String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Partager"));
+            });
+        }
+
+        /** Données du widget d'écran d'accueil (prochain match / dernier résultat). */
+        @JavascriptInterface
+        public void setWidgetData(String json) {
+            MatchWidget.save(getApplicationContext(), json);
+            NotifJob.schedule(getApplicationContext());
+        }
+
         @JavascriptInterface
         public boolean isFullscreen() { return fullscreenOn(); }
 
@@ -319,7 +381,7 @@ public class MainActivity extends Activity {
             w.setAttributes(lp);
         }
         if (android.os.Build.VERSION.SDK_INT >= 30) {
-            w.setDecorFitsSystemWindows(!on);
+            w.setDecorFitsSystemWindows(false);   // bord-à-bord partout : la page gère les marges (Android 15+ l'impose)
             android.view.WindowInsetsController c = w.getInsetsController();
             if (c != null) {
                 int bars = android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars();
@@ -343,7 +405,12 @@ public class MainActivity extends Activity {
     private void sendSafeInsets(android.view.WindowInsets ins) {
         if (webView == null || ins == null) return;
         int t = 0, l = 0, r = 0, b = 0;
-        if (fullscreenOn() && android.os.Build.VERSION.SDK_INT >= 28) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            // plein écran : seulement l'encoche ; barres visibles : encoche + barres système (bord-à-bord d'Android 15+)
+            int types = android.view.WindowInsets.Type.displayCutout() | (fullscreenOn() ? 0 : android.view.WindowInsets.Type.systemBars());
+            android.graphics.Insets i = ins.getInsets(types);
+            t = i.top; l = i.left; r = i.right; b = i.bottom;
+        } else if (fullscreenOn() && android.os.Build.VERSION.SDK_INT >= 28) {
             android.view.DisplayCutout c = ins.getDisplayCutout();
             if (c != null) { t = c.getSafeInsetTop(); l = c.getSafeInsetLeft(); r = c.getSafeInsetRight(); b = c.getSafeInsetBottom(); }
         }

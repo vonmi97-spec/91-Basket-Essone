@@ -81,7 +81,7 @@ function weekendRange(offset){
 function fmtDay(d){ return d.toLocaleDateString("fr-FR",{weekday:"long", day:"numeric", month:"long"}); }
 function fmtShort(d){ return d.toLocaleDateString("fr-FR",{day:"numeric", month:"short"}); }
 
-/* ================= Comité organisateur (Essonne) ================= */
+/* ================= Comité organisateur (Essonne par défaut, modifiable dans Réglages) ================= */
 async function findComite(range){
   const saved = store.get("comite", null);
   if (saved && (saved.id || saved.nom)) return saved;
@@ -89,7 +89,7 @@ async function findComite(range){
   try{
     const [r] = await multiSearch([{indexUid: IDX_O, q: "comite essonne", limit: 30}]);
     const hit = (r && r.hits || []).find(h => /comit/i.test(h.nom||"") && /essonne/i.test(h.nom||""));
-    if (hit){ const c = {id: String(hit.id), nom: hit.nom}; store.set("comite", c); return c; }
+    if (hit){ const c = {id: String(hit.id), nom: hit.nom, code: hit.code || ""}; store.set("comite", c); setTimeout(refreshRegion, 0); return c; }
   }catch(e){ /* on tente la méthode suivante */ }
   // 2) organisateurs présents sur la période
   const tf = tsFilter(range);

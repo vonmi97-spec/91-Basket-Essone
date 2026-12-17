@@ -65,19 +65,19 @@
     <div class="lbl"><b id="wLabel">Ce week-end</b><span id="wDates"></span></div>
     <button id="nextW" aria-label="Week-end suivant">›</button>
   </div>
-  <div class="search"><input id="q" type="search" placeholder="Rechercher une équipe, un club, un gymnase…" autocomplete="off"><div id="sugg" class="sugg" hidden></div></div>
+  <div class="search"><input id="q" type="search" aria-label="Rechercher une équipe, un club ou un gymnase" placeholder="Rechercher une équipe, un club, un gymnase…" autocomplete="off"><div id="sugg" class="sugg" hidden></div></div>
   <div class="chips" id="cats"></div>
   <div class="chips" id="sexes"></div>
 </header>
 <div id="ptr"><span>⟳</span></div><div id="toast"></div>
 <main id="main"></main>
 
-<nav class="bnav" id="bnav">
-  <button data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Accueil</span></button>
-  <button data-nav="matchs"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="12" cy="14.5" r="2.2"/></svg><span>Matchs</span></button>
-  <button data-nav="comp"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.4M17 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg><span>Compétitions</span></button>
-  <button data-nav="favs"><svg viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></svg><span>Favoris</span></button>
-  <button data-nav="more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>Plus</span></button>
+<nav class="bnav" id="bnav" aria-label="Navigation principale">
+  <button data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Accueil</span></button>
+  <button data-nav="matchs"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="12" cy="14.5" r="2.2"/></svg><span>Matchs</span></button>
+  <button data-nav="comp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.4M17 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v4M8.5 20h7M9.5 17h5"/></svg><span>Compétitions</span></button>
+  <button data-nav="favs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></svg><span>Favoris</span></button>
+  <button data-nav="more"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>Plus</span></button>
 </nav>
 <div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
 <script src="js/00-boot.js"></script>
@@ -100,6 +100,8 @@
 <script src="js/19-evenements.js"></script>
 <script src="js/20-recherche.js"></script>
 <script src="js/21-rafraichir.js"></script>
+<script src="js/22-equipe.js"></script>
+<script src="js/23-carte.js"></script>
 <script src="js/30-navigation.js"></script>
 <script src="js/99-demarrage.js"></script>
 </body>

@@ -54,7 +54,9 @@ public class NotifJob extends JobService {
     static boolean isEnabled(Context ctx) {
         try {
             JSONObject c = new JSONObject(ctx.getSharedPreferences(PREFS, MODE_PRIVATE).getString("config", "{}"));
-            return c.optBoolean("enabled", false) && c.optJSONArray("favs") != null && c.optJSONArray("favs").length() > 0;
+            boolean favs = c.optJSONArray("favs") != null && c.optJSONArray("favs").length() > 0;
+            // la tâche tourne pour les notifications ET pour tenir le widget à jour
+            return favs && (c.optBoolean("enabled", false) || MatchWidget.hasWidgets(ctx));
         } catch (Exception e) { return false; }
     }
 
@@ -105,7 +107,8 @@ public class NotifJob extends JobService {
     static void check(Context ctx) throws Exception {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, MODE_PRIVATE);
         JSONObject cfg = new JSONObject(sp.getString("config", "{}"));
-        if (!cfg.optBoolean("enabled", false)) return;
+        boolean notifOn = cfg.optBoolean("enabled", false), widgetOn = MatchWidget.hasWidgets(ctx);
+        if (!notifOn && !widgetOn) return;
         JSONArray favs = cfg.optJSONArray("favs");
         if (favs == null || favs.length() == 0) return;
         Set<String> clubIds = new HashSet<>(), names = new HashSet<>();
@@ -113,7 +116,8 @@ public class NotifJob extends JobService {
             String k = favs.getJSONObject(i).optString("key");
             if (k.startsWith("c:")) clubIds.add(k.substring(2)); else if (k.startsWith("n:")) names.add(k.substring(2));
         }
-        boolean remind = cfg.optBoolean("rappel", true), results = cfg.optBoolean("resultats", true);
+        boolean remind = notifOn && cfg.optBoolean("rappel", true), results = notifOn && cfg.optBoolean("resultats", true);
+        JSONObject wNext = null, wLast = null; Date wNextD = null, wLastD = null;
         int remindMin = cfg.optInt("rappelMin", 60);
         JSONObject comite = cfg.optJSONObject("comite");
 
@@ -122,7 +126,7 @@ public class NotifJob extends JobService {
         String ms = conf.getJSONObject("data").getString("key_ms");
 
         long now = System.currentTimeMillis();
-        long a = now / 1000 - 2 * 86400, b = now / 1000 + 2 * 86400;
+        long a = now / 1000 - 7 * 86400, b = now / 1000 + 9 * 86400;   // une semaine en arrière, 9 jours en avant (widget)
         String f = "date_rencontre_timestamp";
         JSONArray filter = new JSONArray();
         filter.put("(" + f + " >= " + a + " AND " + f + " <= " + b + ") OR (" + f + " >= " + (a * 1000) + " AND " + f + " <= " + (b * 1000) + ")");
@@ -156,8 +160,12 @@ public class NotifJob extends JobService {
             JSONObject carto = salle != null ? salle.optJSONObject("cartographie") : null;
             String ville = carto != null ? carto.optString("ville") : "";
             String nid = Integer.toString(Math.abs(id.hashCode()));
+            if (d != null) {
+                if (!h.optBoolean("joue") && d.getTime() > now - 2 * 3600_000L && (wNextD == null || d.before(wNextD))) { wNext = h; wNextD = d; }
+                if (h.optBoolean("joue") && (wLastD == null || d.after(wLastD))) { wLast = h; wLastD = d; }
+            }
 
-            if (results && h.optBoolean("joue") && !sent.contains("r" + id)) {
+            if (results && h.optBoolean("joue") && !sent.contains("r" + id) && (d == null || d.getTime() > now - 2 * 86400_000L)) {
                 String s1 = h.optString("resultatEquipe1"), s2 = h.optString("resultatEquipe2");
                 if (s1.length() > 0 && s2.length() > 0) {
                     notify(ctx, ("r" + nid).hashCode(), CHANNEL_RESULT, "🏀 Résultat : " + s1 + " - " + s2,
@@ -178,6 +186,7 @@ public class NotifJob extends JobService {
         }
         if (sent.size() > 400) sent.clear();
         sp.edit().putStringSet("sent", sent).putLong("lastCheck", now).apply();
+        if (widgetOn) MatchWidget.saveFromHits(ctx, wNext, wNextD, wLast, wLastD);
     }
 
     static String http(String method, String url, String bearer, String body) throws Exception {

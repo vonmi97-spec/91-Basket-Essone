@@ -13,3 +13,10 @@
 - `js/99-demarrage.js` — lancement
 
 Les fichiers sont des scripts classiques chargés dans l'ordre (portée globale partagée).
+
+## Ajouts 6.0
+- `js/22-equipe.js` : page équipe (classement, probabilités, calendrier), partage, ajout à l'agenda, données du widget, accessibilité.
+- `js/23-carte.js` : carte des gymnases (Leaflet chargé à la demande, fond CARTO/OpenStreetMap, repli hors ligne).
+- `js/11-liens-ffbb.js` : comité choisi → liens FFBB, nom de région et numéro de département dynamiques.
+- Java : `MatchWidget` (widget d'écran d'accueil), `NotifJob` met aussi le widget à jour, pont `addToCalendar` / `share` / `setWidgetData`.
+- Tests : `tests/test_app.py` (Playwright, données simulées dans `tests/mock_ffbb.js`), lancés par la CI avant chaque build.

@@ -19,7 +19,7 @@ function renderHome(list){
   const upcoming = all.filter(m => m.date && !m.joue && m.date.getTime() > now).sort((a,b) => a.date - b.date);
   const r = weekendRange(0);
   let html = `<div class="hero">
-      <div class="hero-top"><span>Ce week-end en Essonne</span><b>${esc(fmtShort(r.start))} → ${esc(fmtShort(r.end))}</b></div>
+      <div class="hero-top"><span>Ce week-end · ${esc(REGION)}</span><b>${esc(fmtShort(r.start))} → ${esc(fmtShort(r.end))}</b></div>
       <div class="hero-stats">
         <div><b>${all.length}</b><span>matchs</span></div>
         <div class="${live.length ? "live" : ""}"><b>${live.length}</b><span>en cours</span></div>

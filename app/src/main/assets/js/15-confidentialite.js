@@ -12,9 +12,11 @@ function privacyHtml(){
       <p>Ces informations ne quittent jamais l'appareil et ne sont pas sauvegardées dans le cloud. Elles sont supprimées si tu désinstalles l'appli ou si tu touches « Effacer mes données » ci-dessous.</p>`)}
     ${sec("Services contactés", `<p>Pour afficher les informations, l'appli interroge directement :</p><ul>
       <li><b>FFBB</b> (api.ffbb.app, meilisearch-prod.ffbb.app) : matchs, résultats, classements, logos</li>
+      <li><b>Carte</b> (unpkg.com pour la bibliothèque Leaflet, basemaps.cartocdn.com pour le fond OpenStreetMap) : seulement si tu ouvres Matchs → Carte. Ces serveurs voient ton adresse IP et la zone affichée, rien d'autre</li>
       <li><b>Google Maps</b>, seulement quand tu touches « Itinéraire »</li>
       <li><b>competitions.ffbb.com</b>, seulement quand tu ouvres un lien FFBB</li></ul>
       <p>Comme pour tout site web, ces services voient l'adresse IP de ton téléphone. Aucune information te concernant (favoris, réglages) ne leur est envoyée. Leurs propres politiques de confidentialité s'appliquent.</p>`)}
+    ${sec("Widget, agenda et partage", `<p>Le widget affiche tes équipes favorites à partir des données gardées <b>sur ton téléphone</b>. « Agenda » ouvre ton application d'agenda avec le match pré-rempli : rien n'est ajouté sans ta validation, et l'appli ne lit pas ton agenda. « Partager » ouvre le menu Android : c'est toi qui choisis le destinataire.</p>`)}
     ${sec("Notifications", `<p>Elles sont <b>facultatives</b> et nécessitent ton autorisation. La vérification des matchs se fait sur ton téléphone ; aucun serveur ne connaît tes équipes suivies. Tu peux les couper à tout moment dans 🔔 ou dans les réglages Android.</p>`)}
     ${sec("Autorisations Android", `<ul><li>Internet : récupérer les matchs</li><li>Notifications : rappels et scores (si tu les actives)</li><li>Démarrage : relancer la vérification des notifications après un redémarrage</li></ul>
       <p>Pas d'accès à ta position, tes contacts, ton appareil photo, ton micro ni tes fichiers.</p>`)}

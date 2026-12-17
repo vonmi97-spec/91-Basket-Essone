@@ -22,6 +22,10 @@ document.addEventListener("click", e => {
     if (pvb.dataset.pv === "more") showPrivacy();
     return;
   }
+  const shb = e.target.closest("[data-share]");
+  if (shb){ e.stopPropagation(); shareMatch(shb.dataset.share); return; }
+  const cab = e.target.closest("[data-cal]");
+  if (cab){ e.stopPropagation(); calMatch(cab.dataset.cal); return; }
   const sy = e.target.closest("[data-style]");
   if (sy){ e.stopPropagation(); showTeamStyle(sy.dataset.style, sy.dataset.sctx, sy.dataset.sclub); return; }
   const th = e.target.closest("[data-theme]");
@@ -30,8 +34,6 @@ document.addEventListener("click", e => {
   if (lk){ e.preventDefault(); e.stopPropagation(); openUrl(lk.dataset.url); return; }
   const nb = e.target.closest("[data-notif]");
   if (nb){ handleNotifClick(nb.dataset.notif); return; }
-  const um = e.target.closest("[data-upmode]");
-  if (um){ S.upMode = um.dataset.upmode; renderMain(); return; }
   const pv = e.target.closest("[data-pview],[data-pj]");
   if (pv){
     const r = S.ranks[pv.dataset.pk]; if (!r) return;
@@ -46,11 +48,11 @@ document.addEventListener("click", e => {
     if (S.open[pk] && (!S.ranks[pk] || S.ranks[pk].error)) loadRanking(pk, p.id, p); else renderMain();
     return;
   }
-  const el = e.target.closest("[data-cat],[data-sexe],[data-go],[data-fav],[data-club],[data-clearclub],.match,#saveSet,#resetSet");
+  const el = e.target.closest("[data-cat],[data-sexe],[data-go],[data-fav],[data-club],[data-clearclub],.match,.pmatch,#saveSet,#resetSet");
   if (e.target.id === "sheet"){ closeSheet(); return; }
   if (!el) return;
-  if (el.id === "saveSet"){ store.set("placesMontee", Math.max(1, +$("setPlaces").value || 1)); store.set("placesDescente", Math.max(1, +$("setDown").value || 1)); const nom = $("setNom").value.trim(), id = $("setId").value.trim(); store.set("comite", (nom||id) ? {nom: nom||undefined, id: id||undefined, manual: true} : null); closeSheet(); reload(); return; }
-  if (el.id === "resetSet"){ store.set("comite", null); closeSheet(); reload(true); return; }
+  if (el.id === "saveSet"){ store.set("placesMontee", Math.max(1, +$("setPlaces").value || 1)); store.set("placesDescente", Math.max(1, +$("setDown").value || 1)); const nom = $("setNom").value.trim(), id = $("setId").value.trim(); store.set("comite", (nom||id) ? {...(store.get("comite", {}) || {}), nom: nom||undefined, id: id||undefined, manual: true} : null); refreshRegion(); closeSheet(); reload(true); return; }
+  if (el.id === "resetSet"){ store.set("comite", null); try{ localStorage.removeItem("snap_w0"); localStorage.removeItem("snap_season"); }catch(x){} S.results = null; S.season = null; S.ranks = {}; for (const k in cache) delete cache[k]; refreshRegion(); closeSheet(); reload(true); return; }
   if (el.dataset.cat){ S.cat = el.dataset.cat; render(); return; }
   if (el.dataset.sexe){ S.sexe = el.dataset.sexe; render(); return; }
   if (el.dataset.clearclub){ S.club = null; render(); return; }
@@ -65,7 +67,7 @@ document.addEventListener("click", e => {
     if (S.tab === "favs" || S.view === "home") renderMain(); return;
   }
   if (el.dataset.club !== undefined){ if (el.dataset.club){ S.club = el.dataset.club; go("matchs", "list", {keepClub: true}); } return; }
-  if (el.classList.contains("match")){ showMatch(el.dataset.id); }
+  if (el.classList.contains("match") || el.classList.contains("pmatch")){ showMatch(el.dataset.id); }
 });
 $("prevW").onclick = () => { S.offset--; reload(); };
 $("nextW").onclick = () => { S.offset++; reload(); };

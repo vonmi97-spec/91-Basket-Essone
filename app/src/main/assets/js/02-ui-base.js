@@ -92,6 +92,7 @@ function renderMain(){
   if (S.tab === "sty") return renderStyles(list);
   if (S.tab === "clubs") return renderClubs(list);
   if (S.tab === "gyms") return renderGyms(list);
+  if (S.tab === "map") return renderMap(list);
   if (S.tab === "matchs" && !S.homeAll) return renderHome(list);
   const favHead = S.tab === "favs" ? favManager() : (S.club ? `<div class="clubbar">🏠 Matchs de <b>${esc(clubName(S.club))}</b><button class="chip" data-clearclub="1">✕ Tous les clubs</button></div>` : "");
   if (!list.length){
@@ -148,7 +149,7 @@ function renderResults(list){
   if (S.resLoading){ main.innerHTML = `<div class="load"><div class="spinner"></div>Récupération des résultats FFBB des ${S.resWeeks} derniers week-ends…</div>`; return; }
   if (S.resError){ main.innerHTML = `<div class="err">⚠️ ${esc(S.resError)}<br><button onclick="loadResults(true)">Réessayer</button></div>`; return; }
   if (!S.results){ loadResults(); return; }
-  const more = `<button class="btn sec" onclick="moreResults()">Charger 4 week-ends de plus</button>` + ffbbBtn(FFBB_COMITE, "🌐 Tous les résultats de l'Essonne sur FFBB ↗");
+  const more = `<button class="btn sec" onclick="moreResults()">Charger 4 week-ends de plus</button>` + ffbbBtn(FFBB_COMITE, "🌐 Tous les résultats · " + REGION + " sur FFBB ↗");
   if (!list.length){ main.innerHTML = ffbbEssonneBanner() + `<div class="empty">Aucun résultat trouvé.${S.oldErr ? "<br>⚠️ " + esc(S.oldErr) : ""}</div>` + more; return; }
   let html = ffbbEssonneBanner() + foldBar("res");
   for (const grp of catGroups(list)){
